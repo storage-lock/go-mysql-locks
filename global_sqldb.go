@@ -2,6 +2,7 @@ package mysql_locks
 
 import (
 	"context"
+	"fmt"
 	"database/sql"
 	mysql_storage "github.com/storage-lock/go-mysql-storage"
 	storage_lock "github.com/storage-lock/go-storage-lock"
@@ -31,6 +32,9 @@ func NewMysqlLockBySqlDbWithOptions(ctx context.Context, db *sql.DB, options *st
 }
 
 func GetMysqlLockFactoryBySqlDb(ctx context.Context, db *sql.DB) (*storage_lock_factory.StorageLockFactory[*sql.DB], error) {
+	if db == nil {
+		return nil, fmt.Errorf("db can not nil")
+	}
 	return sqlDbStorageLockFactoryBeanFactory.GetOrInit(ctx, db, func(ctx context.Context) (*storage_lock_factory.StorageLockFactory[*sql.DB], error) {
 		connectionManager := mysql_storage.NewMysqlConnectionManagerFromSqlDb(db)
 		options := mysql_storage.NewMySQLStorageOptions().SetConnectionManager(connectionManager)
